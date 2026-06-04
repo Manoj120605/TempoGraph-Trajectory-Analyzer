@@ -1,0 +1,121 @@
+# =============================================================================
+# TempoGraph Threat Intelligence System - Master Configuration
+# =============================================================================
+
+data:
+  lmd2023_dir: "data/lmd2023"
+  caida_dir: "data/caida"
+  processed_dir: "data/processed"
+  live_poll_dir: "data/live"
+  live_poll_interval_s: 10
+
+splits:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  stratify: true
+  random_seed: 42
+
+preprocessing:
+  window_size_s: 120
+  stride_s: 30
+  kl_drift_threshold: 0.15
+  normalization: "zscore"
+
+graphsage:
+  hidden_channels: 128
+  num_layers: 3
+  dropout: 0.30
+  epochs: 12
+  lr: 0.001
+  weight_decay: 1.0e-5
+  focal_gamma: 2.0
+  focal_alpha: 0.25
+  latency_target_s: 2.0
+  checkpoint_path: "checkpoints/graphsage_lmd.pt"
+  confidence_threshold: 0.55
+
+lstm:
+  input_features: 16
+  hidden_size: 128
+  num_layers: 2
+  bidirectional: true
+  dropout: 0.30
+  num_classes: 4
+  epochs: 10
+  lr: 0.001
+  weight_decay: 1.0e-5
+  batch_size: 128
+  latency_target_s: 2.0
+  checkpoint_path: "checkpoints/lstm_anomaly.pt"
+  confidence_threshold: 0.55
+
+fusion:
+  weight_sage: 0.55
+  weight_lstm: 0.45
+  co_occurrence_threshold: 0.55
+  co_occurrence_boost: 1.25
+  conflict_high_threshold: 0.75
+  conflict_low_threshold: 0.25
+
+correlation:
+  time_proximity_s: 180
+  ged_node_limit: 5
+  dbscan_eps_s: 180
+  dbscan_min_samples: 2
+
+gnn_defense:
+  hidden_channels: 64
+  latent_channels: 32
+  epochs: 20
+  lr: 0.001
+  anomaly_std_multiplier: 3.0
+  checkpoint_path: "checkpoints/gnn_autoencoder.pt"
+
+rag:
+  chroma_persist_dir: "rag_store"
+  collection_name: "threat_intel_kb"
+  embedding_model: "all-MiniLM-L6-v2"
+  top_k: 3
+  retrieval_score_threshold: 0.70
+  synthetic_incident_count: 50
+  nvd_top_n: 500
+
+decision:
+  rag_multiplier_validated: 1.0
+  rag_multiplier_unvalidated: 0.7
+  rag_multiplier_quarantined: 0.4
+  severity_critical: 0.85
+  severity_high: 0.65
+  severity_medium: 0.45
+  fp_calibration_count: 10
+
+retrain:
+  schedule_hour: 2
+  schedule_minute: 0
+  confirmed_incidents_path: "feedback/confirmed_incidents.jsonl"
+  fp_log_path: "feedback/fp_log.jsonl"
+
+dashboard:
+  poll_interval_s: 5
+  timeline_hours: 24
+
+runtime:
+  scenarios: ["lmd2023", "caida"]
+  artifacts_dir: "artifacts"
+  log_level: "INFO"
+
+simulation:
+  auto_generate_data: true
+  node_count: 16
+  attacker_count: 2
+  gateway_count: 2
+  server_count: 4
+  duration_hours: 6
+  auth_event_count: 2400
+  flow_event_count: 5200
+  process_event_count: 1800
+  caida_flow_event_count: 4200
+  compose_path: "simulation/docker-compose.simulation.yml"
+  inventory_path: "simulation/node_inventory.json"
+  random_seed: 42

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tempo-threat-intel"
+version = "0.2.0"
+description = "Multi-layer temporal graph threat intelligence demo pipeline with simulation assets."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+  { name = "TempoGraph Research Team" }
+]
+dependencies = [
+  "numpy>=1.26",
+  "pandas>=2.2",
+  "scipy>=1.13",
+  "scikit-learn>=1.5",
+  "torch>=2.6",
+  "networkx>=3.3",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+pyg = [
+  "torch-geometric>=2.6",
+]
+
+[project.scripts]
+tempo-threat-intel = "threat_intel.run:main"
+
+[tool.setuptools.packages.find]
+include = ["threat_intel*"]
